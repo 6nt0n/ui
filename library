@@ -1,0 +1,109 @@
+                        Callback = function()
+                            if ConfigName then 
+                                if ConfigName == "" then 
+                                    return
+                                end
+
+                                if isfile(ConfigsFolder .. ConfigName .. ".json") then 
+                                    Library:Notification("Config with the name "..ConfigName.." already exists", 3, Color3.fromRGB(255, 0, 0))
+                                    return
+                                end
+
+                                writefile(ConfigsFolder .. ConfigName .. ".json", Library:GetConfig())
+                                Library:GetConfigsList(ConfigsList)
+                                Library:Notification("Created config "..ConfigName, 3, Library.Theme.Accent)
+                            end
+                        end
+                    })
+
+                    ConfigsSection:Button({
+                        Name = "Load",
+                        Callback = function()
+                            if ConfigSelected then 
+                                if not isfile(ConfigsFolder .. ConfigSelected .. ".json") then
+                                    Library:Notification("Config does not exist", 3, Color3.fromRGB(255, 0, 0))
+                                    return
+                                end
+
+                                local Success, Error = Library:LoadConfig(readfile(ConfigsFolder .. ConfigSelected .. ".json"))
+
+                                if Success then 
+                                    Library:Notification("Loaded config "..ConfigSelected .. " succesfully", 3, Library.Theme.Accent)
+                                else
+                                    Library:Notification("Failed to load config "..ConfigSelected .. " report this to the devs: "..Error, 3, Color3.fromRGB(255, 0, 0))
+                                end
+                            end
+                        end
+                    })
+
+                    ConfigsSection:Button({
+                        Name = "Delete",
+                        Callback = function()
+                            if ConfigSelected then 
+                                if not isfile(ConfigsFolder .. ConfigSelected .. ".json") then
+                                    Library:Notification("Config does not exist", 3, Color3.fromRGB(255, 0, 0))
+                                    return
+                                end
+
+                                delfile(ConfigsFolder .. ConfigSelected .. ".json")
+                                Library:GetConfigsList(ConfigsList)
+                                Library:Notification("Deleted config "..ConfigSelected, 3, Library.Theme.Accent)
+                            end
+                        end
+                    })
+
+                    ConfigsSection:Button({
+                        Name = "Overwrite",
+                        Callback = function()
+                            if ConfigSelected then 
+                                if not isfile(ConfigsFolder .. ConfigSelected .. ".json") then
+                                    Library:Notification("Config does not exist", 3, Color3.fromRGB(255, 0, 0))
+                                    return
+                                end
+
+                                writefile(ConfigsFolder .. ConfigSelected .. ".json", Library:GetConfig())
+                                Library:Notification("Overwrote config "..ConfigSelected, 3, Library.Theme.Accent)
+                            end
+                        end
+                    })
+
+                    Library:GetConfigsList(ConfigsList)
+                end
+
+                local AutoloadSection = SettingsPage:Section({Name = "Autoload", Side = 1}) do
+                    AutoloadSection:Button({
+                        Name = "Set selected as autoload",
+                        Callback = function()
+                            if ConfigSelected then 
+                                if not isfile(ConfigsFolder .. ConfigSelected .. ".json") then
+                                    Library:Notification("Config does not exist", 3, Color3.fromRGB(255, 0, 0))
+                                    return
+                                end
+
+                                writefile(Library.Directory .. "/autoload.json", readfile(ConfigsFolder .. ConfigSelected .. ".json"))
+                                Library:Notification("Set config "..ConfigSelected.." as autoload", 3, Library.Theme.Accent)
+                            end
+                        end
+                    })
+
+                    AutoloadSection:Button({
+                        Name = "Remove autoload",
+                        Callback = function()
+                            writefile(Library.Directory .. "/autoload.json", "")
+                            Library:Notification("Removed autoload", 3, Library.Theme.Accent)
+                        end
+                    })
+                end
+
+                local AutoloadContent = readfile(Library.Directory .. "/autoload.json")
+
+                if AutoloadContent ~= "" then 
+                    Library:LoadConfig(AutoloadContent)
+                end
+            end
+        end
+    end
+end
+
+getgenv().Library = Library
+return Library 
